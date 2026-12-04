@@ -1,9 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using MyUtils.VContainerExtensions;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Unit
 {
@@ -18,7 +16,6 @@ namespace _Projects.Unit
     }
 
     public class UnitBoost : AbstractUnitAction,
-        IScopeRegisterable,
         IBoostActionHandler,
         IBoostActionObservable
     {
@@ -29,14 +26,6 @@ namespace _Projects.Unit
         public int BoostInterval = 300;
 
         [Inject] private Energy _energy;
-
-        float IBoostActionObservable.BoostPower => BoostPower;
-        int IBoostActionObservable.BoostEnergy => BoostEnergy;
-
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this).As<IBoostActionHandler, IBoostActionObservable>();
-        }
 
         public async UniTask OnValueChanged(bool value, CancellationToken ct)
         {
@@ -51,9 +40,9 @@ namespace _Projects.Unit
             await UniTask.Delay(BoostInterval, cancellationToken: ct);
         }
 
-        public void CancelAction()
-        {
-            _isAction.Value = false;
-        }
+        public void CancelAction() => _isAction.Value = false;
+
+        float IBoostActionObservable.BoostPower => BoostPower;
+        int IBoostActionObservable.BoostEnergy => BoostEnergy;
     }
 }

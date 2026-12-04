@@ -5,7 +5,7 @@ using VContainer;
 namespace _Projects.Unit.Player
 {
     /// <summary>
-    /// UnitActionControllerにLook(カメラ操作)を追加したPlayer専用コントローラ。
+    ///     UnitActionControllerにLook(カメラ操作)を追加したPlayer専用コントローラ。
     /// </summary>
     public class PlayerActionController : UnitActionController
     {
@@ -25,7 +25,7 @@ namespace _Projects.Unit.Player
                 _control.Look
                     .SubscribeAwait(async (x, cts) =>
                         {
-                            if (_unitScopeRoot.Running.CurrentValue && _playerStatus.CanLook)
+                            if (_playerStatus.CanLook)
                             {
                                 await _lookHandler.OnValueChanged(x, cts);
                             }

@@ -5,8 +5,8 @@ using VContainer;
 namespace _Projects.Unit.Battle
 {
     /// <summary>
-    /// 弾の移動・寿命(プーリング再利用)を管理する。
-    /// 当たり判定とダメージ適用は、同一GameObjectのDamageApplierに委譲する。
+    ///     弾の移動・寿命(プーリング再利用)を管理する。
+    ///     当たり判定とダメージ適用は、同一GameObjectのDamageApplierに委譲する。
     /// </summary>
     [RequireComponent(typeof(DamageApplier))]
     public class BulletController : AbstractSweepDetector
@@ -17,32 +17,10 @@ namespace _Projects.Unit.Battle
 
         [Header("Settings")]
         public float LifeTime = 2f;
-        public float Speed = 900f;
-        public float FireBlur = 3f;
+        public float Speed = 1200f;
+        public float FireBlur = 1f;
 
         private float _lifeTimer;
-
-        public void Initialize(IObjectResolver resolver, Vector3 position, Quaternion rotation)
-        {
-            _damageApplier.Build(resolver);
-            ResetBullet(position, rotation);
-        }
-
-        public void ResetBullet(Vector3 position, Quaternion rotation)
-        {
-            transform.position = position;
-            transform.rotation = rotation;
-
-            // 弾の回転値にランダムな回転値を加算（×と加算となる）
-            float bx = Random.Range(-FireBlur, FireBlur);
-            float by = Random.Range(-FireBlur, FireBlur);
-            transform.rotation *= Quaternion.Euler(bx, by, 0);
-
-            _lifeTimer = 0;
-
-            _trailRenderer.Clear();
-            gameObject.SetActive(true);
-        }
 
         protected override void FixedUpdate()
         {
@@ -56,9 +34,27 @@ namespace _Projects.Unit.Battle
             }
         }
 
-        protected override void OnHit(Collider hitCollider)
+        public void Initialize(IObjectResolver resolver, Vector3 position, Quaternion rotation)
         {
-            _damageApplier.TryApplyDamage(hitCollider);
+            _damageApplier.Build(resolver);
+            ResetBullet(position, rotation);
         }
+
+        public void ResetBullet(Vector3 position, Quaternion rotation)
+        {
+            transform.position = position;
+            transform.rotation = rotation;
+
+            // 現在の向きを基準に、円形の範囲でランダムにずらす
+            var blur = Random.insideUnitCircle * FireBlur;
+            transform.rotation *= Quaternion.Euler(blur.x, blur.y, 0);
+
+            _lifeTimer = 0;
+
+            _trailRenderer.Clear();
+            gameObject.SetActive(true);
+        }
+
+        protected override void OnHit(Collider hitCollider) => _damageApplier.TryApplyDamage(hitCollider);
     }
 }

@@ -30,7 +30,7 @@ namespace _Projects.Unit
         [Inject] protected ILockOnActionHandler _lockOnHandler;
 
         // Running: 体力が0でなく、かつゲーム進行中かどうか。falseになったら全アクションを止める
-        [Inject] protected UnitScopeRoot _unitScopeRoot;
+        [Inject] protected UnitLifetimeScope _unitLifetimeScope;
         [Inject] protected UnitStatus _playerStatus;
 
         protected virtual void Start()
@@ -42,21 +42,21 @@ namespace _Projects.Unit
             BindValueAction(_control.LockOn, _lockOnHandler, () => _playerStatus.CanLockOn);
 
             // アクション不可状態になった場合、すべてのアクションをキャンセルする
-            _unitScopeRoot.Running
+            _unitLifetimeScope.Running
                 .Where(x => !x)
                 .Subscribe(_ => CancelAllActions())
                 .AddTo(this);
         }
 
         /// <summary>
-        /// sourceの値を、Running中かつcanActを満たす間だけそのままhandlerへ渡し続ける。
+        ///     sourceの値を、canAct(UnitStatusのCanXxx。Running中かどうかも含む)を満たす間だけhandlerへ渡し続ける。
         /// </summary>
         private void BindValueAction<T>(Observable<T> source, IUnitActionHandler<T> handler, Func<bool> canAct)
         {
             if (handler == null) return;
 
             source
-                .Where(_ => _unitScopeRoot.Running.CurrentValue && canAct())
+                .Where(_ => canAct())
                 .SubscribeAwait(async (value, cts) => await handler.OnValueChanged(value, cts), AwaitOperation.Drop)
                 .AddTo(this);
         }

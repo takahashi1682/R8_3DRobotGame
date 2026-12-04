@@ -1,5 +1,4 @@
 using System;
-using _Projects.Game;
 using MyUtils.VContainerExtensions;
 using R3;
 using TMPro;
@@ -10,8 +9,8 @@ using VContainer;
 namespace _Projects.Unit.Player
 {
     /// <summary>
-    /// ロックオン中のターゲット位置をスクリーン座標に変換し、Dotやロックオン用UIを追従させる。
-    /// カメラ位置が確定した後のUIフェーズで動くので、常に最新のカメラ位置を参照できる。
+    ///     ロックオン中のターゲット位置をスクリーン座標に変換し、Dotやロックオン用UIを追従させる。
+    ///     カメラ位置が確定した後のUIフェーズで動くので、常に最新のカメラ位置を参照できる。
     /// </summary>
     public class PlayerLockOnViewer : MonoBehaviour
     {
@@ -27,10 +26,7 @@ namespace _Projects.Unit.Player
         private IDisposable _health;
         private IDisposable _energy;
 
-        private void Awake()
-        {
-            _lockOnUI.gameObject.SetActive(false);
-        }
+        private void Awake() => _lockOnUI.gameObject.SetActive(false);
 
         private void Start()
         {

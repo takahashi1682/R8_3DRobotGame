@@ -1,24 +1,16 @@
 using MyUtils.Parameter.Basic;
-using MyUtils.VContainerExtensions;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Unit.Battle
 {
     /// <summary>
-    /// ダメージを受け取るクラス
+    ///     ダメージを受け取るクラス
     /// </summary>
     public class DamageHandler : MonoBehaviour,
-        IScopeRegisterable,
         IDamageable
     {
         [Inject] public IObjectResolver Owner { get; private set; }
-
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this);
-        }
 
         public bool TakeDamage(IDamageSource source)
         {

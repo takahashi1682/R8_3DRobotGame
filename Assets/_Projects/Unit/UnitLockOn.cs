@@ -1,9 +1,7 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using MyUtils.VContainerExtensions;
 using R3;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Unit
 {
@@ -16,10 +14,9 @@ namespace _Projects.Unit
     }
 
     /// <summary>
-    /// Targetの方向を向くよう、CurrentUnit(水平のみ)とShotPos(全方位)を回転させるロックオン制御。
+    ///     Targetの方向を向くよう、CurrentUnit(水平のみ)とShotPos(全方位)を回転させるロックオン制御。
     /// </summary>
     public class UnitLockOn : AbstractUnitAction,
-        IScopeRegisterable,
         ILockOnActionHandler,
         ILockOnActionObservable
     {
@@ -28,13 +25,7 @@ namespace _Projects.Unit
         [Inject] private IUnitTrackingHandler _unitTracking;
         [Inject] private IUnitTrackingObservable _trackingObservable;
 
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this).As<ILockOnActionHandler, ILockOnActionObservable>();
-        }
-
-        protected virtual void Start()
-        {
+        protected virtual void Start() =>
             // Targetがnullになったらロックオンを解除する
             _trackingObservable.Target.Subscribe(target =>
             {
@@ -43,11 +34,10 @@ namespace _Projects.Unit
                     CancelAction();
                 }
             }).AddTo(this);
-        }
 
         /// <summary>
-        /// ボタン押下でロックオンをトグルする。呼び出し元(UnitActionController)は
-        /// 押下時にのみvalue=trueで呼ぶため、解除はCancelActionで直接行う想定。
+        ///     ボタン押下でロックオンをトグルする。呼び出し元(UnitActionController)は
+        ///     押下時にのみvalue=trueで呼ぶため、解除はCancelActionで直接行う想定。
         /// </summary>
         public UniTask OnValueChanged(bool value, CancellationToken ct)
         {

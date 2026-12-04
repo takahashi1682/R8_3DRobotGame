@@ -11,15 +11,12 @@ namespace _Projects.Talk
         [Inject] private TalkManager _talkManager;
         [Inject] private GameJudge _gameJudge;
 
-        public void Start()
-        {
-            _gameJudge.State
-                .Where(state => state == EGameState.Ready)
-                .Subscribe(_ =>
-                {
-                    _talkManager.Talk("battle_start");
-                })
-                .AddTo(this);
-        }
+        public void Start() => _gameJudge.State
+            .Where(state => state == EGameState.Ready)
+            .Subscribe(_ =>
+            {
+                _talkManager.Talk("battle_start");
+            })
+            .AddTo(this);
     }
 }

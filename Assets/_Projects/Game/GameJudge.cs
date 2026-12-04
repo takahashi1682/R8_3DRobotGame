@@ -5,12 +5,10 @@ using Cysharp.Threading.Tasks;
 using MyUtils;
 using MyUtils.FadeScreen;
 using MyUtils.SceneLoader;
-using MyUtils.VContainerExtensions;
 using R3;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Game
 {
@@ -23,30 +21,21 @@ namespace _Projects.Game
     }
 
     /// <summary>
-    /// ゲーム全体の進行(開始/終了)と勝敗を管理する。
+    ///     ゲーム全体の進行(開始/終了)と勝敗を管理する。
     /// </summary>
-    public class GameJudge : MonoBehaviour,
-        IScopeRegisterable
+    public class GameJudge : MonoBehaviour
     {
         [Header("References")]
-        [SerializeField] private UnitScopeRoot _player;
+        [SerializeField] private UnitLifetimeScope _player;
         [SerializeField] private BasicTimer _startTimer;
         [SerializeField] private BasicTimer _gameTimer;
 
         [SerializeField] private SerializableReactiveProperty<EGameState> _state = new(EGameState.Ready);
-        public ReadOnlyReactiveProperty<EGameState> State => _state;
 
         [Inject] private IUnitManager _unitManager;
+        public ReadOnlyReactiveProperty<EGameState> State => _state;
 
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this);
-        }
-
-        private void Awake()
-        {
-            _state.AddTo(this);
-        }
+        private void Awake() => _state.AddTo(this);
 
         private void Start()
         {
@@ -58,23 +47,20 @@ namespace _Projects.Game
         }
 
         /// <summary>
-        /// カウントダウン終了後、ゲームを開始する。
+        ///     カウントダウン終了後、ゲームを開始する。
         /// </summary>
-        private void SubscribeGameStart()
-        {
-            _startTimer.OnFinish.Take(1)
-                .Subscribe(_ =>
-                {
-                    _state.Value = EGameState.Playing;
-                    _gameTimer.IsPlay.Value = true;
-                })
-                .AddTo(this);
-        }
+        private void SubscribeGameStart() => _startTimer.OnFinish.Take(1)
+            .Subscribe(_ =>
+            {
+                _state.Value = EGameState.Playing;
+                _gameTimer.IsPlay.Value = true;
+            })
+            .AddTo(this);
 
         /// <summary>
-        /// 時間切れ、またはプレイヤーの体力切れのどちらか早い方でゲームを終了させ、勝敗を確定する。
+        ///     時間切れ、またはプレイヤーの体力切れのどちらか早い方でゲームを終了させ、勝敗を確定する。
         /// </summary>
-        private void SubscribeGameEnd(UnitScopeRoot unit)
+        private void SubscribeGameEnd(UnitLifetimeScope unit)
         {
             // 勝利条件: プレイヤー以外のユニットが全滅した場合
             var targetKilled = _unitManager.OnRemovedUnit

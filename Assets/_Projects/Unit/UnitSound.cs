@@ -9,14 +9,11 @@ namespace _Projects.Unit
         [SerializeField] private AudioClip _boostClip;
 
         [Inject] private AudioSource _audioSource;
-        [Inject] private UnitBoost _unitBoost;
+        [Inject] private IBoostActionObservable _unitBoost;
 
-        private void Start()
-        {
-            _unitBoost.IsAction
-                .Where(isAction => isAction)
-                .Subscribe(_ => _audioSource.PlayOneShot(_boostClip))
-                .AddTo(this);
-        }
+        private void Start() => _unitBoost.IsAction
+            .Where(isAction => isAction)
+            .Subscribe(_ => _audioSource.PlayOneShot(_boostClip))
+            .AddTo(this);
     }
 }

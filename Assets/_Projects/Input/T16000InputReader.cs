@@ -6,18 +6,16 @@ using R3;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Input
 {
     /// <summary>
-    /// Thrustmaster T.16000Mを左右2本(HOSAS)で使う入力を読み取るクラス。
-    /// 左右の判別はHOSASライブラリがスティック底面のスイッチを読んで{leftHand}/{rightHand}を付けている。
-    /// PlayerInputReaderと同じく、Inputフェーズの先頭でInputSystem.Update()を呼んで入力を確定させる。
-    /// バインディングはInspectorで変更できる(コントロール名は Window > Analysis > Input Debugger で確認)。
+    ///     Thrustmaster T.16000Mを左右2本(HOSAS)で使う入力を読み取るクラス。
+    ///     左右の判別はHOSASライブラリがスティック底面のスイッチを読んで{leftHand}/{rightHand}を付けている。
+    ///     PlayerInputReaderと同じく、Inputフェーズの先頭でInputSystem.Update()を呼んで入力を確定させる。
+    ///     バインディングはInspectorで変更できる(コントロール名は Window > Analysis > Input Debugger で確認)。
     /// </summary>
-    public class T16000InputReader : AbstractUnitControllable,
-        IScopeRegisterable
+    public class T16000InputReader : AbstractUnitControllable
     {
         private const string LeftHand = "<HID::Thrustmaster T.16000M>{leftHand}";
         private const string RightHand = "<HID::Thrustmaster T.16000M>{rightHand}";
@@ -32,17 +30,12 @@ namespace _Projects.Input
         [SerializeField] private string _fireBinding = RightHand + "/trigger";
         [SerializeField] private string _lockOnBinding = RightHand + "/button2";
 
-        private string _lookDeviceName = string.Empty;
-        public override string LookDeviceName => _lookDeviceName;
-
         private readonly List<InputAction> _actions = new();
 
-        [Inject] private IUpdateObservable _updateObservable;
+        private string _lookDeviceName = string.Empty;
 
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this).As<IUnitControllable>();
-        }
+        [Inject] private IUpdateObservable _updateObservable;
+        public override string LookDeviceName => _lookDeviceName;
 
         // アクションはOnEnableで有効化するので、それより前のAwakeで作っておく(Startだと有効化されない)
         protected override void Awake()
@@ -70,15 +63,6 @@ namespace _Projects.Input
                 .AddTo(this);
         }
 
-        // 離した時(canceled)も同じ処理を呼ぶことで、値が0/falseに戻る
-        private void AddAction(string binding, InputActionType type, Action<InputAction.CallbackContext> onChanged)
-        {
-            var action = new InputAction(type: type, binding: binding);
-            action.performed += onChanged;
-            action.canceled += onChanged;
-            _actions.Add(action);
-        }
-
         private void OnEnable()
         {
             foreach (var action in _actions) action.Enable();
@@ -92,6 +76,15 @@ namespace _Projects.Input
         private void OnDestroy()
         {
             foreach (var action in _actions) action.Dispose();
+        }
+
+        // 離した時(canceled)も同じ処理を呼ぶことで、値が0/falseに戻る
+        private void AddAction(string binding, InputActionType type, Action<InputAction.CallbackContext> onChanged)
+        {
+            var action = new InputAction(type: type, binding: binding);
+            action.performed += onChanged;
+            action.canceled += onChanged;
+            _actions.Add(action);
         }
     }
 }

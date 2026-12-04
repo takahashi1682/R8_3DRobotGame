@@ -5,23 +5,19 @@ using MyUtils.VContainerExtensions;
 using R3;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 using Random = UnityEngine.Random;
 
 namespace _Projects.Unit.Enemy
 {
     public class AIControl : AbstractUnitControllable
-        , IScopeRegisterable
     {
-        public override string LookDeviceName => string.Empty;
-
         [Header("Settings")]
         public float ThinkingInterval = 1f;
         public float FlyRate = 0.2f;
         public float BoostRate = 0.5f;
         public float FireRate = 0.9f;
 
-        [Inject] private UnitScopeRoot _unitScopeRoot;
+        [Inject] private UnitLifetimeScope _unitLifetimeScope;
         [Inject] private IUnitManager _unitManager;
         [Inject] private IUnitTrackingObservable _trackingObservable;
         [Inject] private IUnitTrackingHandler _trackingHandler;
@@ -29,11 +25,7 @@ namespace _Projects.Unit.Enemy
         [Inject] private UnitSetting _unitSetting;
         [Inject] private IUpdateObservable _updateObservable;
         private float _lastThinkTime;
-
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this).As<IUnitControllable>();
-        }
+        public override string LookDeviceName => string.Empty;
 
         private void Start()
         {
@@ -55,12 +47,12 @@ namespace _Projects.Unit.Enemy
         }
 
         /// <summary>
-        /// 一定間隔で呼ばれるAIの思考処理。停止中はすべての操作を解除し、
-        /// 稼働中はロックオンの有無で行動を切り替える。
+        ///     一定間隔で呼ばれるAIの思考処理。停止中はすべての操作を解除し、
+        ///     稼働中はロックオンの有無で行動を切り替える。
         /// </summary>
         private void Think()
         {
-            if (!_unitScopeRoot.Running.CurrentValue)
+            if (!_unitLifetimeScope.Running.CurrentValue)
             {
                 StopAllActions();
                 return;
@@ -77,7 +69,7 @@ namespace _Projects.Unit.Enemy
         }
 
         /// <summary>
-        /// ロックオン中の行動。ランダムに動き回りつつ、状況に応じて飛行・ブースト・攻撃を試みる。
+        ///     ロックオン中の行動。ランダムに動き回りつつ、状況に応じて飛行・ブースト・攻撃を試みる。
         /// </summary>
         private void DecideLockedOnBehavior()
         {
@@ -98,7 +90,7 @@ namespace _Projects.Unit.Enemy
         }
 
         /// <summary>
-        /// ロックオン前の行動。ターゲットを探し、見つかっていれば前進しつつロックオンを試みる。
+        ///     ロックオン前の行動。ターゲットを探し、見つかっていれば前進しつつロックオンを試みる。
         /// </summary>
         private void DecideSearchBehavior()
         {
@@ -129,7 +121,7 @@ namespace _Projects.Unit.Enemy
         }
 
         /// <summary>
-        /// ユニットが停止中の場合、すべての操作を解除する。
+        ///     ユニットが停止中の場合、すべての操作を解除する。
         /// </summary>
         private void StopAllActions()
         {
@@ -142,7 +134,7 @@ namespace _Projects.Unit.Enemy
         }
 
         /// <summary>
-        /// rateの確率でactionをduration秒だけtrueにする(ボタンの単発押下を模す)。
+        ///     rateの確率でactionをduration秒だけtrueにする(ボタンの単発押下を模す)。
         /// </summary>
         private void TryPress(ReactiveProperty<bool> action, float rate, float duration)
         {

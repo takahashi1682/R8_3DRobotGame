@@ -1,12 +1,10 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using MyUtils;
-using MyUtils.VContainerExtensions;
 using R3;
 using R3.Triggers;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Unit
 {
@@ -19,7 +17,6 @@ namespace _Projects.Unit
     }
 
     public class UnitMove : AbstractUnitAction,
-        IScopeRegisterable,
         IMoveActionHandler,
         IMoveActionObservable
     {
@@ -31,17 +28,13 @@ namespace _Projects.Unit
         public float PowerDownTime = 10f;
         public float StoppingPower = 2f;
 
-        [field: SerializeField, ReadOnly] public Vector3 MoveDirection { get; private set; }
+        [field: SerializeField] [field: ReadOnly]
+        public Vector3 MoveDirection { get; private set; }
 
         private float _currentPower;
         [Inject] private Rigidbody _rigidbody;
         [Inject] private GroundDetection _groundDetection;
         [Inject] private IBoostActionObservable _playerBoost;
-
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this).As<IMoveActionHandler, IMoveActionObservable>();
-        }
 
         protected override void Awake()
         {
@@ -49,17 +42,14 @@ namespace _Projects.Unit
             _currentPower = MovePower;
         }
 
-        private void Start()
-        {
-            this.FixedUpdateAsObservable()
-                .Subscribe(_ =>
-                {
-                    var moveDirection = GetGroundAlignedMoveDirection();
-                    ApplyMove(moveDirection);
-                    ApplyAutoStop();
-                })
-                .AddTo(this);
-        }
+        private void Start() => this.FixedUpdateAsObservable()
+            .Subscribe(_ =>
+            {
+                var moveDirection = GetGroundAlignedMoveDirection();
+                ApplyMove(moveDirection);
+                ApplyAutoStop();
+            })
+            .AddTo(this);
 
         public UniTask OnValueChanged(Vector2 value, CancellationToken ct = default)
         {
@@ -93,15 +83,14 @@ namespace _Projects.Unit
         private void ApplyMove(Vector3 moveDirection)
         {
             // ブースト中はPlayerBoost.BoostPowerを目標に、それ以外はMovePowerを目標に近づける
-            var targetPower = _playerBoost.IsAction.CurrentValue ? _playerBoost.BoostPower : MovePower;
+            float targetPower = _playerBoost.IsAction.CurrentValue ? _playerBoost.BoostPower : MovePower;
             _currentPower = Mathf.Lerp(_currentPower, targetPower, PowerDownTime * Time.fixedDeltaTime);
 
             // 加速
             _rigidbody.linearVelocity += moveDirection * (_currentPower * Time.fixedDeltaTime);
         }
 
-        private void ApplyAutoStop()
-        {
+        private void ApplyAutoStop() =>
             // 自動で止まる
             _rigidbody.linearVelocity =
                 Vector3.Lerp(
@@ -109,6 +98,5 @@ namespace _Projects.Unit
                     Vector3.zero,
                     StoppingPower * Time.fixedDeltaTime
                 );
-        }
     }
 }

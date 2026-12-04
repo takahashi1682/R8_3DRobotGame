@@ -8,24 +8,20 @@ namespace _Projects.Unit
 {
     public interface IUnitManager
     {
-        List<UnitScopeRoot> UnitList { get; }
-        Observable<UnitScopeRoot> OnRegisteredUnit { get; }
-        Observable<UnitScopeRoot> OnRemovedUnit { get; }
-        void RegisterUnit(UnitScopeRoot unit);
-        void RemoveUnit(UnitScopeRoot unit);
-        List<UnitScopeRoot> GetTargetUnits(ArmyType current);
-        UnitScopeRoot FindClosestTargetUnit(ArmyType current, Vector3 currentPos, float maxDistance);
+        List<UnitLifetimeScope> UnitList { get; }
+        Observable<UnitLifetimeScope> OnRegisteredUnit { get; }
+        Observable<UnitLifetimeScope> OnRemovedUnit { get; }
+        void RegisterUnit(UnitLifetimeScope unit);
+        void RemoveUnit(UnitLifetimeScope unit);
+        List<UnitLifetimeScope> GetTargetUnits(ArmyType current);
+        UnitLifetimeScope FindClosestTargetUnit(ArmyType current, Vector3 currentPos, float maxDistance);
     }
 
     public class UnitManager : IDisposable, IUnitManager
     {
-        public List<UnitScopeRoot> UnitList { get; } = new();
+        private readonly Subject<UnitLifetimeScope> _onRegisteredUnitSubject = new();
 
-        private readonly Subject<UnitScopeRoot> _onRegisteredUnitSubject = new();
-        public Observable<UnitScopeRoot> OnRegisteredUnit => _onRegisteredUnitSubject;
-
-        private readonly Subject<UnitScopeRoot> _onRemovedUnitSubject = new();
-        public Observable<UnitScopeRoot> OnRemovedUnit => _onRemovedUnitSubject;
+        private readonly Subject<UnitLifetimeScope> _onRemovedUnitSubject = new();
 
         public void Dispose()
         {
@@ -33,24 +29,28 @@ namespace _Projects.Unit
             _onRemovedUnitSubject?.Dispose();
         }
 
-        public void RegisterUnit(UnitScopeRoot unit)
+        public List<UnitLifetimeScope> UnitList { get; } = new();
+        public Observable<UnitLifetimeScope> OnRegisteredUnit => _onRegisteredUnitSubject;
+        public Observable<UnitLifetimeScope> OnRemovedUnit => _onRemovedUnitSubject;
+
+        public void RegisterUnit(UnitLifetimeScope unit)
         {
             UnitList.Add(unit);
             _onRegisteredUnitSubject.OnNext(unit);
         }
 
-        public void RemoveUnit(UnitScopeRoot unit)
+        public void RemoveUnit(UnitLifetimeScope unit)
         {
             UnitList.Remove(unit);
             _onRemovedUnitSubject.OnNext(unit);
         }
 
         /// <summary>
-        /// currentから見て敵対する陣営の、生きているUnit一覧を返す。
+        ///     currentから見て敵対する陣営の、生きているUnit一覧を返す。
         /// </summary>
-        public List<UnitScopeRoot> GetTargetUnits(ArmyType current)
+        public List<UnitLifetimeScope> GetTargetUnits(ArmyType current)
         {
-            var units = new List<UnitScopeRoot>();
+            var units = new List<UnitLifetimeScope>();
 
             foreach (var unit in UnitList)
             {
@@ -66,15 +66,15 @@ namespace _Projects.Unit
         }
 
         /// <summary>
-        /// currentから見て敵対する陣営のUnitのうち、maxDistance以内で最も近いものを返す。
-        /// 該当がなければnull。
+        ///     currentから見て敵対する陣営のUnitのうち、maxDistance以内で最も近いものを返す。
+        ///     該当がなければnull。
         /// </summary>
-        public UnitScopeRoot FindClosestTargetUnit(ArmyType current, Vector3 currentPos,
+        public UnitLifetimeScope FindClosestTargetUnit(ArmyType current, Vector3 currentPos,
             float maxDistance)
         {
             var targetUnits = GetTargetUnits(current);
 
-            UnitScopeRoot closestEnemy = null;
+            UnitLifetimeScope closestEnemy = null;
             float closestDistance = maxDistance;
 
             foreach (var unit in targetUnits)

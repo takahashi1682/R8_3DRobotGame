@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using _Projects.Game;
 using _Projects.Unit.Battle;
 using MyUtils.VContainerExtensions;
 using R3;
@@ -11,8 +10,8 @@ using VContainer;
 namespace _Projects.Unit.Player
 {
     /// <summary>
-    /// 自機を中心としたレーダーUIに、生存中の各ユニットの位置を陣営色のアイコンで表示する。
-    /// ユニット削除時、アイコンは破棄せずプールへ戻し、新規ユニット登録時に再利用する。
+    ///     自機を中心としたレーダーUIに、生存中の各ユニットの位置を陣営色のアイコンで表示する。
+    ///     ユニット削除時、アイコンは破棄せずプールへ戻し、新規ユニット登録時に再利用する。
     /// </summary>
     public class PlayerRadarViewer : MonoBehaviour
     {
@@ -20,11 +19,11 @@ namespace _Projects.Unit.Player
         [SerializeField] private RectTransform _radarUI;
         [SerializeField] private RectTransform _radarTargetIconPrefab;
         [FormerlySerializedAs("_arrayColor")] [SerializeField]
-        private Color _allyColor;
-        [SerializeField] private Color _enemyColor;
-        [SerializeField] private Color _otherColor;
+        private Color _allyColor = Color.cyan;
+        [SerializeField] private Color _enemyColor = Color.red;
+        [SerializeField] private Color _otherColor = Color.yellow;
 
-        private readonly Dictionary<UnitScopeRoot, RectTransform> _icons = new();
+        private readonly Dictionary<UnitLifetimeScope, RectTransform> _icons = new();
         private readonly Queue<RectTransform> _pooledIcons = new();
 
         [Inject] private UnitSetting _currentSetting;
@@ -51,7 +50,7 @@ namespace _Projects.Unit.Player
             }).AddTo(this);
         }
 
-        private void CreateIcon(UnitScopeRoot unit)
+        private void CreateIcon(UnitLifetimeScope unit)
         {
             var icon = _pooledIcons.Count > 0
                 ? _pooledIcons.Dequeue()
@@ -82,10 +81,10 @@ namespace _Projects.Unit.Player
         }
 
         /// <summary>
-        /// アイコンを非表示にしてプールへ戻す。
-        /// _iconsから即座に取り除くことで、破棄済みユニットをUpdateで毎フレーム参照し続けるのを防ぐ。
+        ///     アイコンを非表示にしてプールへ戻す。
+        ///     _iconsから即座に取り除くことで、破棄済みユニットをUpdateで毎フレーム参照し続けるのを防ぐ。
         /// </summary>
-        private void ReleaseIcon(UnitScopeRoot unit)
+        private void ReleaseIcon(UnitLifetimeScope unit)
         {
             if (!_icons.Remove(unit, out var icon)) return;
 
@@ -104,7 +103,7 @@ namespace _Projects.Unit.Player
         }
 
         /// <summary>
-        /// ワールド座標を、自機を中心・自機の向きを基準にしたレーダーUI上の座標に変換する。
+        ///     ワールド座標を、自機を中心・自機の向きを基準にしたレーダーUI上の座標に変換する。
         /// </summary>
         private Vector3 WorldToRadarPosition(Vector3 worldPosition)
         {

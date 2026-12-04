@@ -8,19 +8,16 @@ namespace _Projects.Unit
     public class UnitDie : MonoBehaviour
     {
         [SerializeField] private GameObject _dieEffectPrefab;
-        [SerializeField] private float _dieEffectScale = 5f;
+        [SerializeField] private float _dieEffectScale = 6f;
 
         [Inject] private Health _health;
         [Inject] private GameObject _currentObject;
 
-        private void Start()
+        private void Start() => _health.IsEmpty.Where(isEmpty => isEmpty).Subscribe(_ =>
         {
-            _health.IsEmpty.Where(isEmpty => isEmpty).Subscribe(_ =>
-            {
-                var effect = Instantiate(_dieEffectPrefab, transform.position, Quaternion.identity);
-                effect.transform.localScale = Vector3.one * _dieEffectScale;
-                _currentObject.SetActive(false);
-            }).AddTo(this);
-        }
+            var effect = Instantiate(_dieEffectPrefab, transform.position, Quaternion.identity);
+            effect.transform.localScale = Vector3.one * _dieEffectScale;
+            _currentObject.SetActive(false);
+        }).AddTo(this);
     }
 }

@@ -13,11 +13,8 @@ namespace _Projects.Unit
         [Inject] protected TalkManager _talkManager;
         [Inject] protected Health _health;
 
-        protected virtual void Start()
-        {
-            _health.IsEmpty.Where(isEmpty => isEmpty)
-                .Subscribe(_ => _talkManager.Talk(_deadKey))
-                .AddTo(this);
-        }
+        protected virtual void Start() => _health.IsEmpty.Where(isEmpty => isEmpty)
+            .Subscribe(_ => _talkManager.Talk(_deadKey))
+            .AddTo(this);
     }
 }

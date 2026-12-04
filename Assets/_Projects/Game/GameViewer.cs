@@ -11,13 +11,11 @@ namespace _Projects.Game
 
         [Inject] private GameJudge _judge;
 
-        private void Start()
-        {
+        private void Start() =>
             // GameJudgeのGameStateを監視し、ObjectGroupSwitcherで表示するオブジェクトを切り替える
             _judge.State
                 .Select(x => (int)x)
                 .Subscribe(_gameStateSwitcher.SetActiveObject)
                 .AddTo(this);
-        }
     }
 }

@@ -6,7 +6,6 @@ using MyUtils.VContainerExtensions;
 using R3;
 using UnityEngine;
 using VContainer;
-using VContainer.Unity;
 
 namespace _Projects.Unit
 {
@@ -19,11 +18,10 @@ namespace _Projects.Unit
     }
 
     /// <summary>
-    /// 押下中(IsAction)の間、FireRate間隔でFirePointから弾を発射する。
-    /// 弾はUnitFire自身がプールし、非アクティブな既存インスタンスがあれば再利用する。
+    ///     押下中(IsAction)の間、FireRate間隔でFirePointから弾を発射する。
+    ///     弾はUnitFire自身がプールし、非アクティブな既存インスタンスがあれば再利用する。
     /// </summary>
     public class UnitFire : AbstractUnitAction,
-        IScopeRegisterable,
         IFireActionHandler,
         IFireActionObservable
     {
@@ -34,21 +32,16 @@ namespace _Projects.Unit
         [Header("Settings")]
         public float FireRate = 0.15f;
 
-        /// <summary>派生クラス(PlayerFireなど)からもFirePoint等を参照できるようprotectedにしている。</summary>
-        [Inject] protected UnitSetting Setting { get; private set; }
-
         [Header("Audio")]
         [SerializeField] protected AudioSource _audioSource;
+        private readonly List<BulletController> _bulletInstances = new();
 
         private float _fireTime;
         [Inject] private IObjectResolver _resolver;
         [Inject] private IUpdateObservable _updateObservable;
-        private readonly List<BulletController> _bulletInstances = new();
 
-        public void OnRegister(IContainerBuilder builder)
-        {
-            builder.RegisterComponent(this).As<IFireActionHandler, IFireActionObservable>();
-        }
+        /// <summary>派生クラス(PlayerFireなど)からもFirePoint等を参照できるようprotectedにしている。</summary>
+        [Inject] protected UnitSetting Setting { get; private set; }
 
         protected override void Awake()
         {
@@ -56,11 +49,20 @@ namespace _Projects.Unit
             SetEffectsActive(false);
         }
 
-        protected virtual void Start()
+        protected virtual void Start() => _updateObservable.OnUpdate(EUpdatePhase.Default)
+            .Subscribe(_ => OnPhaseUpdate())
+            .AddTo(this);
+
+        private void OnDestroy()
         {
-            _updateObservable.OnUpdate(EUpdatePhase.Default)
-                .Subscribe(_ => OnPhaseUpdate())
-                .AddTo(this);
+            // 弾のインスタンスを破棄する
+            foreach (var bullet in _bulletInstances)
+            {
+                if (bullet != null)
+                {
+                    Destroy(bullet.gameObject);
+                }
+            }
         }
 
         public UniTask OnValueChanged(bool value, CancellationToken ct)
@@ -115,7 +117,7 @@ namespace _Projects.Unit
         }
 
         /// <summary>
-        /// FirePointから弾を発射する。既存のプールに非アクティブな弾があれば再利用する。
+        ///     FirePointから弾を発射する。既存のプールに非アクティブな弾があれば再利用する。
         /// </summary>
         protected void Fire()
         {
@@ -140,18 +142,6 @@ namespace _Projects.Unit
             }
 
             return null;
-        }
-
-        private void OnDestroy()
-        {
-            // 弾のインスタンスを破棄する
-            foreach (var bullet in _bulletInstances)
-            {
-                if (bullet != null)
-                {
-                    Destroy(bullet.gameObject);
-                }
-            }
         }
     }
 }
