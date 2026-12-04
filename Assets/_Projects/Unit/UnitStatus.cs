@@ -16,8 +16,8 @@ namespace _Projects.Unit
         Look,
         LockOn,
         Fire,
-        Grounded,
         Boost,
+        Grounded,
         EnergyEmpty,
         Dead,
     }

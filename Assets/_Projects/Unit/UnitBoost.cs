@@ -44,7 +44,7 @@ namespace _Projects.Unit
             if (IsAction.CurrentValue) return;
             _isAction.Value = true;
 
-            _energy.Sub(BoostEnergy);
+            _energy.Sub(BoostEnergy); // ブースト時にEnergyを減算
 
             await UniTask.Delay(BoostDuration, cancellationToken: ct);
             _isAction.Value = false;
